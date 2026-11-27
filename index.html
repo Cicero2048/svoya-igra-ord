@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Своя игра: ОРД</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16243a;--navy:#1f3556;--gold:#c9a35a;--gold-d:#8a6420;--gold-l:#f1e2b8;--paper:#fffdf7;--line:#d9c9a0;--wine:#7a1f2b;--green:#2f6b4f;--mute:#5b6678;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"PT Serif",Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at top,#fffdf8 0,#e9e1cc 80%) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(138,100,32,.06) 0 2px,transparent 2px 70px)}
+main{position:relative;max-width:1000px;margin:14px auto;padding:22px 18px 26px;border:1px solid var(--gold);box-shadow:inset 0 0 0 5px #fbf8ef,inset 0 0 0 6px rgba(201,163,90,.75),0 12px 32px rgba(60,45,15,.14);background:rgba(255,253,247,.78)}
+[hidden]{display:none!important}
+h1,h2,.num,.cat{font-family:"Cormorant Garamond",Georgia,serif}
+.scales{width:96px;color:var(--gold-d);display:block;margin:0 auto}
+h1{text-align:center;font-size:clamp(2.2rem,7vw,3.6rem);margin:6px 0 0;color:var(--navy);letter-spacing:.03em;line-height:1}
+.lead{text-align:center;color:var(--mute);margin:8px 0 0;font-size:1rem}
+.rule{height:1px;margin:18px auto;max-width:360px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.setup{max-width:460px;margin:0 auto}
+.setup h2{text-align:center;font-size:1.5rem;margin:0 0 10px;color:var(--navy)}
+.trow{display:flex;gap:8px;margin-bottom:8px}
+.trow input{flex:1;min-width:0;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--gold);padding:10px 12px}
+.trow input:focus-visible{outline:2px solid var(--navy)}
+.btn{font:inherit;cursor:pointer;color:var(--navy);background:var(--paper);border:1px solid var(--gold);padding:10px 16px}
+.btn:hover,.btn:focus-visible{background:var(--navy);color:var(--gold-l);outline:none}
+.btn.main{background:var(--navy);color:var(--gold-l);font-weight:700;padding:13px 22px;font-size:1.05rem;border-color:var(--navy)}
+.btn.main:hover{background:#2e4d7c}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{margin:0;font-size:1.8rem;color:var(--navy)}
+.score{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tc{flex:1;min-width:130px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);padding:7px 12px;text-align:center}
+.tc span{display:block;font-size:.85rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc b{font:700 1.9rem "Cormorant Garamond",Georgia,serif;color:var(--navy)}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cat{background:linear-gradient(#2c4873,var(--navy));color:var(--gold-l);font-weight:700;font-size:clamp(.8rem,2.2vw,1.2rem);line-height:1.1;text-align:center;padding:8px 4px;min-height:58px;display:flex;align-items:center;justify-content:center;border:1px solid #152a49}
+.cell{font:700 clamp(1.3rem,4vw,2.3rem) "Cormorant Garamond",Georgia,serif;color:var(--navy);background:linear-gradient(#fffdf7,#f0e8d2);border:1px solid var(--gold);padding:14px 0;cursor:pointer}
+.cell:hover,.cell:focus-visible{background:var(--gold-l);outline:2px solid var(--navy)}
+.cell.used{background:transparent;color:transparent;border:1px dashed rgba(138,100,32,.3);cursor:default;outline:none}
+dialog{border:0;background:var(--paper);color:var(--ink);width:min(660px,94vw);padding:0;box-shadow:0 0 0 2px var(--gold),0 0 0 7px #fbf8ef,0 0 0 8px var(--gold)}
+dialog::backdrop{background:rgba(30,40,62,.6)}
+.hd{background:var(--navy);color:var(--gold-l);padding:10px 20px;font:700 1.25rem "Cormorant Garamond",Georgia,serif}
+.bd{padding:18px 22px 22px}
+.q{font-size:clamp(1.1rem,3vw,1.4rem);line-height:1.45;margin:0 0 16px}
+.a{border-left:4px solid var(--wine);background:rgba(122,31,43,.07);padding:10px 14px;margin:0 0 16px;line-height:1.5}
+.ans{display:grid;gap:6px}
+.ar{display:flex;gap:6px;align-items:center}
+.ar span{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog .btn.ok:hover{background:var(--green);color:#fff}
+dialog .btn.no:hover{background:var(--wine);color:#fff}
+@media(max-width:560px){main{margin:6px;padding:14px 8px}.board{gap:4px}}
+@media(prefers-reduced-motion:no-preference){.scales{animation:sway 5s ease-in-out infinite;transform-origin:50% 12%}@keyframes sway{50%{transform:rotate(3deg)}}}
+</style>
+</head>
+<body>
+<main>
+<section id="menu">
+<svg class="scales" viewBox="0 0 120 112" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M60 16v84M42 104h36M36 108h48M14 32Q60 20 106 32M14 32L4 68M14 32L28 68M106 32L92 68M106 32L116 68M2 68H30C30 80 24 86 16 86S2 80 2 68ZM90 68H118C118 80 112 86 104 86S90 80 90 68Z"/><circle cx="60" cy="12" r="4" fill="currentColor"/></svg>
+<h1>Своя игра</h1>
+<p class="lead">Оперативно-розыскная деятельность: закон № 144-ФЗ</p>
+<div class="rule"></div>
+<div class="setup">
+<h2>Команды</h2>
+<div id="tl"></div>
+<div class="acts"><button class="btn" id="add">Добавить команду</button></div>
+<div class="acts"><button class="btn main" id="start">Начать игру</button></div>
+</div>
+</section>
+
+<section id="game" hidden>
+<div class="bar"><h2>Своя игра: ОРД</h2><div class="acts" style="margin:0"><button class="btn" id="restart">Начать заново</button><button class="btn" id="tomenu">Команды</button></div></div>
+<div class="score" id="score"></div>
+<div class="board" id="board"></div>
+</section>
+</main>
+
+<dialog id="dlg"><div class="hd" id="hd"></div><div class="bd"><p class="q" id="q"></p><div class="a" id="a" hidden></div><div id="pre" class="acts" style="margin:0"><button class="btn main" id="show">Показать ответ</button></div><div class="ans" id="ans" hidden></div></div></dialog>
+<dialog id="end"><div class="hd">Итоги игры</div><div class="bd"><h2 id="win" style="margin:0 0 6px;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.8rem"></h2><p id="fin"></p><div class="acts" style="margin:0"><button class="btn main" id="again">Сыграть ещё раз</button></div></div></dialog>
+
+<script>
+const D=[
+{c:"Основы закона",q:[
+[100,"Расшифруйте аббревиатуру ОРМ.","Оперативно-розыскные мероприятия."],
+[200,"В каком году принят закон «Об оперативно-розыскной деятельности»?","В 1995 году (12 августа 1995 г., № 144-ФЗ)."],
+[300,"Кто осуществляет прокурорский надзор за исполнением закона об ОРД?","Генеральный прокурор РФ и подчинённые ему прокуроры."],
+[400,"Из чего состоит законодательство об ОРД?","Из Конституции РФ, закона № 144-ФЗ, других федеральных законов, иных нормативных актов и международных договоров."]]},
+{c:"Задачи и принципы",q:[
+[100,"Назовите любой один из принципов ОРД.","Законность; уважение прав и свобод человека и гражданина; конспирация; сочетание гласных и негласных методов и средств."],
+[200,"Как называется принцип, требующий сохранять в тайне силы, средства и методы ОРД?","Конспирация."],
+[300,"Назовите хотя бы три из четырёх задач ОРД.","Выявление, предупреждение, пресечение и раскрытие преступлений; выявление и установление причастных лиц; розыск скрывающихся и без вести пропавших; добывание информации об угрозах безопасности страны."],
+[400,"Можно ли вести ОРД в интересах политической партии?","Нет. Закон это запрещает."]]},
+{c:"Виды ОРМ",q:[
+[100,"Какое ОРМ состоит в беседе с лицом, которое располагает нужной информацией?","Опрос."],
+[200,"Какое ОРМ заключается в покупке предмета у подозреваемого в незаконном сбыте?","Проверочная закупка."],
+[300,"Как называется негласное введение сотрудника в преступную среду?","Оперативное внедрение."],
+[400,"Сколько ОРМ перечислено в статье 6 закона?","Пятнадцать."]]},
+{c:"Суд и санкции",q:[
+[100,"Какой орган даёт разрешение на ОРМ, ограничивающие конституционные права?","Суд."],
+[200,"Для какого ОРМ нужно судебное решение: наблюдение или прослушивание телефонных переговоров?","Для прослушивания телефонных переговоров."],
+[300,"Каков максимальный срок действия постановления судьи о таком ОРМ (с возможностью продления)?","Шесть месяцев."],
+[400,"Назовите два права, ограничение которых требует судебного решения.","Тайна переписки, телефонных переговоров и иных сообщений; неприкосновенность жилища."]]},
+{c:"Органы и граждане",q:[
+[100,"Какая служба внешней разведки вправе вести ОРД?","Служба внешней разведки (СВР)."],
+[200,"Назовите любой орган, который осуществляет ОРД.","Например: МВД, ФСБ, ФСО, таможенные органы, СВР, ФСИН."],
+[300,"Куда может пожаловаться гражданин, считающий, что ОРД нарушила его права?","В вышестоящий орган, прокурору или в суд."],
+[400,"Назовите одно из оснований для проведения ОРМ.","Возбуждённое уголовное дело; сведения о признаках противоправного деяния; поручение следователя, дознавателя, указание прокурора или определение суда."]]}
+];
+const $=id=>document.getElementById(id);
+const MAX=6;
+let T=[{n:"Команда 1",s:0},{n:"Команда 2",s:0}],used=new Set(),cur;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function list(){
+ $("tl").innerHTML=T.map((t,i)=>`<div class="trow"><input value="${esc(t.n)}" maxlength="24" aria-label="Название команды ${i+1}" data-i="${i}"><button class="btn" data-d="${i}" aria-label="Удалить команду" ${T.length<=2?"disabled":""}>✕</button></div>`).join("");
+ $("tl").querySelectorAll("input").forEach(e=>e.oninput=()=>T[e.dataset.i].n=e.value);
+ $("tl").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{T.splice(+b.dataset.d,1);list();});
+ $("add").disabled=T.length>=MAX;
+}
+$("add").onclick=()=>{T.push({n:"Команда "+(T.length+1),s:0});list();};
+$("start").onclick=()=>{T.forEach((t,i)=>{t.n=t.n.trim()||"Команда "+(i+1)});newGame();$("menu").hidden=true;$("game").hidden=false;};
+$("tomenu").onclick=()=>{list();$("game").hidden=true;$("menu").hidden=false;};
+$("restart").onclick=newGame;
+$("again").onclick=()=>{$("end").close();newGame();};
+
+function scores(){$("score").innerHTML=T.map(t=>`<div class="tc"><span>${esc(t.n)}</span><b>${t.s}</b></div>`).join("");}
+function newGame(){
+ used=new Set();T.forEach(t=>t.s=0);scores();
+ let h=D.map(d=>`<div class="cat">${d.c}</div>`).join("");
+ for(let r=0;r<4;r++)D.forEach((d,c)=>h+=`<button class="cell" data-c="${c}" data-r="${r}">${d.q[r][0]}</button>`);
+ $("board").innerHTML=h;
+ $("board").querySelectorAll(".cell").forEach(b=>b.onclick=()=>openQ(+b.dataset.c,+b.dataset.r,b));
+}
+function openQ(c,r,b){
+ if(used.has(c+"-"+r))return;
+ cur={c,r,b};const [v,q,a]=D[c].q[r];
+ $("hd").textContent=D[c].c+" · "+v;$("q").textContent=q;$("a").textContent=a;
+ $("a").hidden=true;$("ans").hidden=true;$("pre").hidden=false;$("dlg").showModal();
+}
+$("show").onclick=()=>{
+ $("a").hidden=false;$("pre").hidden=true;const el=$("ans");el.hidden=false;
+ el.innerHTML=T.map((t,i)=>`<div class="ar"><span>${esc(t.n)}</span><button class="btn ok" data-i="${i}" data-k="1">Верно</button><button class="btn no" data-i="${i}" data-k="-1">Неверно</button></div>`).join("")+`<button class="btn main" id="none">Никто не ответил</button>`;
+ el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{T[b.dataset.i].s+=D[cur.c].q[cur.r][0]*b.dataset.k;done();});
+ $("none").onclick=done;
+};
+function done(){
+ used.add(cur.c+"-"+cur.r);cur.b.classList.add("used");cur.b.textContent="";
+ $("dlg").close();scores();
+ if(used.size===20){
+  const m=Math.max(...T.map(t=>t.s)),w=T.filter(t=>t.s===m).map(t=>t.n);
+  $("win").textContent=w.length>1?"Ничья: "+w.join(", "):"Победитель: "+w[0];
+  $("fin").textContent=T.map(t=>t.n+" — "+t.s).join("; ");
+  $("end").showModal();
+ }
+}
+list();
+</script>
+</body>
+</html>
